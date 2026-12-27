@@ -1,0 +1,21 @@
+### List all classes (Public)
+GET http://localhost:8080/fitness-class-booking/api/classes
+
+### List classes for a specific date
+GET http://localhost:8080/fitness-class-booking/api/classes?date=2026-12-27
+
+### Book a spot in class 1 (as Alice - Member)
+POST http://localhost:8080/fitness-class-booking/api/classes/1/bookings
+Authorization: Basic YWxpY2VAZml0bmVzcy5sb2NhbDpNZW1iZXIxMjM0IQ==
+
+### Join waitlist on full class 2 (as Claire - Member)
+POST http://localhost:8080/fitness-class-booking/api/classes/2/waitlist
+Authorization: Basic Y2xhaXJlQGZpdG5lc3MubG9jYWw6TWVtYmVyMTIzNCE=
+
+### Cancel booking 1 (triggers waitlist promotion on class 2)
+DELETE http://localhost:8080/fitness-class-booking/api/bookings/1
+Authorization: Basic YWxpY2VAZml0bmVzcy5sb2NhbDpNZW1iZXIxMjM0IQ==
+
+### View roster for class 2 (as Admin)
+GET http://localhost:8080/fitness-class-booking/api/classes/2/roster
+Authorization: Basic YWRtaW5AZml0bmVzcy5sb2NhbDpBZG1pbjEyMzQh

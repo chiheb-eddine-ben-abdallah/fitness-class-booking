@@ -1,0 +1,13 @@
+target/
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+*.log
+*.h2.db
+*.mv.db
+*.trace.db
+.env
+*.local.properties
