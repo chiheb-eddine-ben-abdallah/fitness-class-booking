@@ -19,7 +19,7 @@ import com.fitness.booking.rest.dto.RosterDto;
 import com.fitness.booking.service.BookingService;
 import com.fitness.booking.service.BusinessException;
 import com.fitness.booking.service.ClassService;
-import jakarta.ws.rs.container.ContainerRequestContext;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.ws.rs.core.Response;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -47,7 +47,7 @@ class RestApiResourceTest {
     @Mock
     private BookingService bookingService;
     @Mock
-    private ContainerRequestContext requestContext;
+    private HttpServletRequest httpRequest;
 
     private ClassResource classResource;
     private BookingResource bookingResource;
@@ -97,13 +97,13 @@ class RestApiResourceTest {
 
     @Test
     void bookSpot_returns201AndBookingDto() {
-        when(requestContext.getProperty(ApiAuthFilter.REQUEST_PRINCIPAL_PROP))
+        when(httpRequest.getAttribute(ApiAuthFilter.REQUEST_PRINCIPAL_PROP))
                 .thenReturn(new ApiPrincipal(42L, "alice@fitness.local", Role.MEMBER));
         Booking booking = new Booking(sampleClass, sampleMember, BookingStatus.CONFIRMED, LocalDateTime.now());
         booking.setId(99L);
         when(bookingService.bookClass(1L, 42L)).thenReturn(booking);
 
-        Response resp = classResource.bookSpot(1L, requestContext);
+        Response resp = classResource.bookSpot(1L, httpRequest);
 
         assertEquals(201, resp.getStatus());
         BookingDto dto = assertInstanceOf(BookingDto.class, resp.getEntity());
@@ -114,13 +114,13 @@ class RestApiResourceTest {
 
     @Test
     void bookSpot_whenFull_mapsConflictTo409() {
-        when(requestContext.getProperty(ApiAuthFilter.REQUEST_PRINCIPAL_PROP))
+        when(httpRequest.getAttribute(ApiAuthFilter.REQUEST_PRINCIPAL_PROP))
                 .thenReturn(new ApiPrincipal(42L, "alice@fitness.local", Role.MEMBER));
         when(bookingService.bookClass(1L, 42L))
                 .thenThrow(BusinessException.conflict("Class is full. Please join the waitlist."));
 
         BusinessException ex = assertThrows(BusinessException.class,
-                () -> classResource.bookSpot(1L, requestContext));
+                () -> classResource.bookSpot(1L, httpRequest));
 
         Response mapped = exceptionMapper.toResponse(ex);
         assertEquals(409, mapped.getStatus());
@@ -130,23 +130,23 @@ class RestApiResourceTest {
 
     @Test
     void cancelBooking_returns204() {
-        when(requestContext.getProperty(ApiAuthFilter.REQUEST_PRINCIPAL_PROP))
+        when(httpRequest.getAttribute(ApiAuthFilter.REQUEST_PRINCIPAL_PROP))
                 .thenReturn(new ApiPrincipal(42L, "alice@fitness.local", Role.MEMBER));
 
-        Response resp = bookingResource.cancelBooking(99L, requestContext);
+        Response resp = bookingResource.cancelBooking(99L, httpRequest);
 
         assertEquals(204, resp.getStatus());
     }
 
     @Test
     void getRoster_asAdmin_returns200AndRosterDto() {
-        when(requestContext.getProperty(ApiAuthFilter.REQUEST_PRINCIPAL_PROP))
+        when(httpRequest.getAttribute(ApiAuthFilter.REQUEST_PRINCIPAL_PROP))
                 .thenReturn(new ApiPrincipal(1L, "admin@fitness.local", Role.ADMIN));
         Booking b = new Booking(sampleClass, sampleMember, BookingStatus.CONFIRMED, LocalDateTime.now());
         when(classService.getRoster(1L, 1L, Role.ADMIN))
                 .thenReturn(new ClassService.RosterView(sampleClass, List.of(b), List.of()));
 
-        Response resp = classResource.getRoster(1L, requestContext);
+        Response resp = classResource.getRoster(1L, httpRequest);
 
         assertEquals(200, resp.getStatus());
         RosterDto dto = assertInstanceOf(RosterDto.class, resp.getEntity());

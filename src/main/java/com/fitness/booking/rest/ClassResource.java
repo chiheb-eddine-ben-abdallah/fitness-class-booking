@@ -12,13 +12,13 @@ import com.fitness.booking.service.BookingService;
 import com.fitness.booking.service.BusinessException;
 import com.fitness.booking.service.ClassService;
 import jakarta.inject.Inject;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.QueryParam;
-import jakarta.ws.rs.container.ContainerRequestContext;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
@@ -83,8 +83,8 @@ public class ClassResource {
 
     @POST
     @Path("/{id}/bookings")
-    public Response bookSpot(@PathParam("id") Long classId, @Context ContainerRequestContext requestContext) {
-        ApiPrincipal principal = requirePrincipal(requestContext);
+    public Response bookSpot(@PathParam("id") Long classId, @Context HttpServletRequest httpRequest) {
+        ApiPrincipal principal = requirePrincipal(httpRequest);
         Booking booking = bookingService.bookClass(classId, principal.userId());
         BookingDto dto = new BookingDto(
                 booking.getId(),
@@ -99,8 +99,8 @@ public class ClassResource {
 
     @POST
     @Path("/{id}/waitlist")
-    public Response joinWaitlist(@PathParam("id") Long classId, @Context ContainerRequestContext requestContext) {
-        ApiPrincipal principal = requirePrincipal(requestContext);
+    public Response joinWaitlist(@PathParam("id") Long classId, @Context HttpServletRequest httpRequest) {
+        ApiPrincipal principal = requirePrincipal(httpRequest);
         WaitlistEntry entry = bookingService.joinWaitlist(classId, principal.userId());
         int position = bookingService.getWaitlistPosition(classId, principal.userId());
         WaitlistDto dto = new WaitlistDto(
@@ -116,8 +116,8 @@ public class ClassResource {
 
     @GET
     @Path("/{id}/roster")
-    public Response getRoster(@PathParam("id") Long classId, @Context ContainerRequestContext requestContext) {
-        ApiPrincipal principal = requirePrincipal(requestContext);
+    public Response getRoster(@PathParam("id") Long classId, @Context HttpServletRequest httpRequest) {
+        ApiPrincipal principal = requirePrincipal(httpRequest);
         ClassService.RosterView roster = classService.getRoster(classId, principal.userId(), principal.role());
 
         List<RosterMemberDto> confirmedDtos = new ArrayList<>();
@@ -152,9 +152,9 @@ public class ClassResource {
         return Response.ok(dto).build();
     }
 
-    static ApiPrincipal requirePrincipal(ContainerRequestContext requestContext) {
-        Object prop = requestContext != null
-                ? requestContext.getProperty(ApiAuthFilter.REQUEST_PRINCIPAL_PROP)
+    static ApiPrincipal requirePrincipal(HttpServletRequest httpRequest) {
+        Object prop = httpRequest != null
+                ? httpRequest.getAttribute(ApiAuthFilter.REQUEST_PRINCIPAL_PROP)
                 : null;
         if (prop instanceof ApiPrincipal principal) {
             return principal;

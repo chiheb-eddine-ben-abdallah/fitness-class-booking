@@ -54,6 +54,9 @@ public class ApiAuthFilter implements ContainerRequestFilter {
 
         if (principal != null) {
             requestContext.setProperty(REQUEST_PRINCIPAL_PROP, principal);
+            if (httpServletRequest != null) {
+                httpServletRequest.setAttribute(REQUEST_PRINCIPAL_PROP, principal);
+            }
             return;
         }
 
